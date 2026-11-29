@@ -119,12 +119,16 @@
 
     <section id="tab-mcp" class="panel active">
       <div class="hero">
-        <h1>Structured B2B Data MCP Servers for AI Agents</h1>
-        <p>Zero monthly subscriptions. Pay strictly per structured JSON record via Apify MCP Server or SkillPay. Built for Claude Desktop, Cursor, OpenAI Agents, and enterprise automation pipelines.</p>
+        <h1>Structured B2B &amp; Regulatory Open-Data MCP Servers</h1>
+        <p>Zero monthly subscriptions. Run 10 official live APIs free locally via zero-dependency Python stdio (<code>uvx</code>), or scale batch jobs on Apify Cloud Pay-Per-Event MCP for Claude Desktop, Cursor &amp; OpenAI Agents.</p>
         <div class="stats-row">
-          <div class="stat-pill"><strong>20</strong> Live B2B MCP Actors</div>
-          <div class="stat-pill"><strong>$0.005–$0.05</strong> Per Structured Event</div>
-          <div class="stat-pill"><strong>100%</strong> Public Open-Data Compliant</div>
+          <div class="stat-pill"><strong>9 Live</strong> Public on Apify Store</div>
+          <div class="stat-pill"><strong>10 Official APIs</strong> SEC · FDA · USITC · WB · NIH</div>
+          <div class="stat-pill"><strong>0 Deps</strong> Python 3.10+ Stdio Ready</div>
+        </div>
+        <div style="margin-top:18px; background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <code style="color:#7dd3fc; font-size:0.86rem;">uvx --from git+https://github.com/zhuangruoxiong-cpu/neon-mcp-hub neon-b2b-mcp</code>
+          <a class="btn primary" style="flex:none; padding:6px 14px;" href="https://github.com/zhuangruoxiong-cpu/neon-mcp-hub" target="_blank" rel="noopener">GitHub Repo &amp; CI ✓</a>
         </div>
       </div>
 
@@ -191,40 +195,49 @@
 
   <script>
     const ACTORS = [
-      { slug: "niche-tradeshow-exhibitor-mcp", title: "Trade Show Exhibitor Extractor", price: "$0.015 / record", event: "exhibitor_record_extracted", desc: "Extract structured B2B exhibitor lists (company, booth, category, website) from public URLs or directories." },
-      { slug: "niche-crossborder-review-cleaner", title: "E-Commerce Review Defect Cleaner", price: "$0.005 / review", event: "review_cleaned", desc: "Normalize Amazon/Shopify product reviews into structured defect tags and sentiment scores." },
-      { slug: "niche-public-tender-patent-mcp", title: "Public Tender & Patent Parser", price: "$0.050 / notice", event: "tender_parsed", desc: "Parse government procurement RFPs and patent grant notices into budgets, deadlines, and clean JSON." },
-      { slug: "niche-saas-pricing-table-mcp", title: "B2B SaaS Pricing Tier Extractor", price: "$0.020 / tier", event: "pricing_tier_extracted", desc: "Structure SaaS pricing pages into plan name, monthly price, and seat limits for competitive intel." },
-      { slug: "niche-clinical-trial-grant-mcp", title: "Clinical Trial & Grant Parser", price: "$0.030 / notice", event: "grant_record_parsed", desc: "Extract NCT IDs, award amounts, and recruiting status from public NIH/EU clinical trial notices." },
-      { slug: "niche-commercial-permit-lead-mcp", title: "Commercial Permit Lead Extractor", price: "$0.040 / lead", event: "permit_lead_extracted", desc: "Convert municipal commercial building & HVAC permit filings into contractor lead JSON." },
-      { slug: "niche-sec-edgar-10k-kpi-mcp", title: "SEC EDGAR 10-K/8-K KPI Extractor", price: "$0.045 / filing", event: "sec_filing_kpi_parsed", desc: "Extract revenue figures, YoY percentages, margins, and risk flags from public SEC filing excerpts." },
-      { slug: "niche-customs-hscode-tariff-mcp", title: "Customs HS Code & Tariff Parser", price: "$0.035 / SKU", event: "hscode_tariff_parsed", desc: "Parse cross-border SKU descriptions into HS codes, duty rates, and lithium/hazmat compliance flags." },
-      { slug: "niche-saas-changelog-diff-mcp", title: "SaaS Changelog & Release Parser", price: "$0.015 / entry", event: "changelog_entry_parsed", desc: "Structure SaaS release notes into version, date, security-fix, and breaking-change flags." },
-      { slug: "niche-freight-bol-manifest-mcp", title: "Freight BOL & Manifest Parser", price: "$0.040 / BOL", event: "bol_manifest_parsed", desc: "Parse ocean freight bill-of-lading rows into shipper, consignee, port pair, TEU container, and weight." },
-      { slug: "niche-fda-drug-recall-mcp", title: "FDA & Food/Pharma Recall Parser", price: "$0.035 / notice", event: "recall_notice_parsed", desc: "Parse public FDA/USDA recall notices into lot numbers, recall class, and supply-chain risk flags." },
-      { slug: "niche-eu-carbon-cbam-mcp", title: "EU CBAM Carbon Emission Parser", price: "$0.045 / report", event: "cbam_emission_parsed", desc: "Structure EU CBAM carbon border declarations into CN codes, embedded tCO2e intensity, and verification status." },
-      { slug: "niche-b2b-rfp-compliance-mcp", title: "B2B RFP Compliance & SLA Extractor", price: "$0.050 / clause", event: "rfp_clause_extracted", desc: "Extract mandatory SOC2/ISO27001/HIPAA certifications, SLA uptime targets, and submission deadlines." },
-      { slug: "niche-job-salary-comp-mcp", title: "Tech & Executive Job Salary Parser", price: "$0.020 / role", event: "job_comp_parsed", desc: "Parse public job postings into structured base salary bands, equity mentions, and remote work policy." },
-      { slug: "niche-domain-whois-dns-mcp", title: "Domain DNS & Email Deliverability Audit", price: "$0.015 / record", event: "dns_audit_parsed", desc: "Structure public SPF/DKIM/DMARC DNS records into B2B email deliverability risk flags and security scores." },
-      { slug: "niche-patent-prior-art-mcp", title: "Patent Claims & Prior-Art Extractor", price: "$0.045 / claim", event: "patent_claim_parsed", desc: "Extract patent IDs, filing dates, claim counts, and assignee metadata from public USPTO/EPO filings." },
-      { slug: "niche-esg-scope3-vendor-mcp", title: "ESG Scope 3 Supplier Emissions Parser", price: "$0.040 / vendor", event: "esg_vendor_parsed", desc: "Parse supplier ESG disclosures into Scope 1/2/3 tCO2e emissions, net-zero targets, and SBTi status." },
-      { slug: "niche-real-estate-auction-mcp", title: "Commercial & Foreclosure Auction Parser", price: "$0.035 / lead", event: "auction_lead_parsed", desc: "Convert public county foreclosure and commercial auction notices into parcel, bid, and date JSON." },
-      { slug: "niche-appstore-churn-signal-mcp", title: "App Store Review Churn Signal Extractor", price: "$0.020 / review", event: "churn_signal_parsed", desc: "Detect cancellation intent, crash bugs, and feature gaps from public iOS/Android app reviews." },
-      { slug: "niche-crypto-token-unlock-mcp", title: "Crypto Token Unlock & DAO Parser", price: "$0.030 / event", event: "token_unlock_parsed", desc: "Parse public token vesting unlock schedules and DAO governance proposals into USD value & supply impact." }
+      { slug: "niche-sec-edgar-10k-kpi-mcp", live: true, api: "SEC EDGAR Live API", title: "SEC EDGAR 10-K/8-K Filings Extractor", price: "$0.045 / filing", event: "sec_filing_kpi_parsed", desc: "Query live SEC EDGAR official API by US ticker (10,000+ symbols) or CIK for real-time 10-K/10-Q/8-K filing URLs & JSON." },
+      { slug: "niche-fda-drug-recall-mcp", live: true, api: "OpenFDA Live API", title: "OpenFDA Drug, Food & Device Recalls", price: "$0.035 / notice", event: "recall_notice_parsed", desc: "Query live US OpenFDA Enforcement API for Class I/II/III recalls, recalling firms, product lots, and supply-chain risk flags." },
+      { slug: "niche-customs-hscode-tariff-mcp", live: true, api: "USITC HTS Live API", title: "USITC Live HS Code & Customs Tariff", price: "$0.035 / SKU", event: "hscode_tariff_parsed", desc: "Query official USITC Harmonized Tariff Schedule API by keyword or HS code for live US general, special, and Column 2 duty rates." },
+      { slug: "niche-public-tender-patent-mcp", live: true, api: "World Bank Live API", title: "World Bank Global Procurement Tenders", price: "$0.050 / notice", event: "tender_parsed", desc: "Search live World Bank international government procurement notices and RFP tenders with deadlines, countries, and project IDs." },
+      { slug: "niche-clinical-trial-grant-mcp", live: true, api: "NIH ClinicalTrials v2", title: "NIH ClinicalTrials.gov Live Study MCP", price: "$0.030 / notice", event: "grant_record_parsed", desc: "Query live NIH ClinicalTrials.gov REST API v2 for recruiting pharma/biotech studies, NCT IDs, phases, and lead sponsors." },
+      { slug: "niche-domain-whois-dns-mcp", live: true, api: "Google DoH Live API", title: "Live Domain SPF, DMARC & Email Audit", price: "$0.015 / record", event: "dns_audit_parsed", desc: "Run live DNS-over-HTTPS SPF/DMARC TXT audits on B2B domains for mail provider detection and deliverability scoring." },
+      { slug: "niche-tradeshow-exhibitor-mcp", live: true, api: "Hybrid URL + Parser", title: "Trade Show Exhibitor Extractor", price: "$0.015 / record", event: "exhibitor_record_extracted", desc: "Extract structured B2B exhibitor lists (company, booth, category, website) from public URLs or directories." },
+      { slug: "niche-crossborder-review-cleaner", live: true, api: "Hybrid URL + Parser", title: "E-Commerce Review Defect Cleaner", price: "$0.005 / review", event: "review_cleaned", desc: "Normalize Amazon/Shopify product reviews into structured defect tags and sentiment scores." },
+      { slug: "niche-saas-pricing-table-mcp", live: true, api: "Hybrid URL + Parser", title: "B2B SaaS Pricing Tier Extractor", price: "$0.020 / tier", event: "pricing_tier_extracted", desc: "Structure SaaS pricing pages into plan name, monthly price, and seat limits for competitive intel." },
+      { slug: "niche-crypto-token-unlock-mcp", live: false, api: "CoinGecko Live API", title: "Crypto Token Supply Overhang & FDV", price: "$0.030 / event", event: "token_unlock_parsed", desc: "Query live CoinGecko Markets API for circulating vs total supply, FDV ratio, and locked token overhang percentage." },
+      { slug: "niche-saas-changelog-diff-mcp", live: false, api: "GitHub Releases API", title: "GitHub & SaaS Release Breaking Diff", price: "$0.015 / entry", event: "changelog_entry_parsed", desc: "Fetch live GitHub software releases (owner/repo) and detect breaking changes and security fixes." },
+      { slug: "niche-job-salary-comp-mcp", live: false, api: "Remotive Live API", title: "Remote Tech Job & Salary Benchmark", price: "$0.020 / role", event: "job_comp_parsed", desc: "Query live Remotive remote tech job postings with structured compensation bands and hiring locations." },
+      { slug: "niche-appstore-churn-signal-mcp", live: false, api: "Apple RSS JSON API", title: "App Store Review Churn Signal MCP", price: "$0.020 / review", event: "churn_signal_parsed", desc: "Fetch live iOS App Store customer reviews by App ID and score cancellation intent and crash bugs." },
+      { slug: "niche-commercial-permit-lead-mcp", live: false, api: "Hybrid URL + Parser", title: "Commercial Permit Lead Extractor", price: "$0.040 / lead", event: "permit_lead_extracted", desc: "Convert municipal commercial building & HVAC permit filings into contractor lead JSON." },
+      { slug: "niche-freight-bol-manifest-mcp", live: false, api: "Hybrid URL + Parser", title: "Freight BOL & Manifest Parser", price: "$0.040 / BOL", event: "bol_manifest_parsed", desc: "Parse ocean freight bill-of-lading rows into shipper, consignee, port pair, TEU container, and weight." },
+      { slug: "niche-eu-carbon-cbam-mcp", live: false, api: "Hybrid URL + Parser", title: "EU CBAM Carbon Emission Parser", price: "$0.045 / report", event: "cbam_emission_parsed", desc: "Structure EU CBAM carbon border declarations into CN codes, embedded tCO2e intensity, and verification status." },
+      { slug: "niche-b2b-rfp-compliance-mcp", live: false, api: "Hybrid URL + Parser", title: "B2B RFP Compliance & SLA Extractor", price: "$0.050 / clause", event: "rfp_clause_extracted", desc: "Extract mandatory SOC2/ISO27001/HIPAA certifications, SLA uptime targets, and submission deadlines." },
+      { slug: "niche-patent-prior-art-mcp", live: false, api: "Hybrid URL + Parser", title: "Patent Claims & Prior-Art Extractor", price: "$0.045 / claim", event: "patent_claim_parsed", desc: "Extract patent IDs, filing dates, claim counts, and assignee metadata from public USPTO/EPO filings." },
+      { slug: "niche-esg-scope3-vendor-mcp", live: false, api: "Hybrid URL + Parser", title: "ESG Scope 3 Supplier Emissions Parser", price: "$0.040 / vendor", event: "esg_vendor_parsed", desc: "Parse supplier ESG disclosures into Scope 1/2/3 tCO2e emissions, net-zero targets, and SBTi status." },
+      { slug: "niche-real-estate-auction-mcp", live: false, api: "Hybrid URL + Parser", title: "Commercial & Foreclosure Auction Parser", price: "$0.035 / lead", event: "auction_lead_parsed", desc: "Convert public county foreclosure and commercial auction notices into parcel, bid, and date JSON." }
     ];
 
     const grid = document.getElementById("actor-grid");
     ACTORS.forEach(a => {
       const card = document.createElement("div");
       card.className = "card";
+      const badge = a.live
+        ? '<span style="font-size:0.72rem;background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.35);padding:2px 8px;border-radius:999px;font-weight:700;">LIVE ON STORE</span>'
+        : '<span style="font-size:0.72rem;background:rgba(148,163,184,0.14);color:#94a3b8;padding:2px 8px;border-radius:999px;font-weight:600;">LOCAL STDIO / QUEUED</span>';
       card.innerHTML = `
         <div>
-          <div class="card-top">
-            <h3><a href="./actors/${a.slug}.html" style="color:#fff;text-decoration:none;">${a.title}</a></h3>
-            <span class="price">${a.price}</span>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img src="./icons/${a.slug}.png" alt="${a.title}" width="44" height="44" style="border-radius:10px;flex:none;border:1px solid #1e293b;" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                ${badge}
+                <span class="price">${a.price}</span>
+              </div>
+              <h3 style="margin:0;font-size:1.02rem;"><a href="./actors/${a.slug}.html" style="color:#fff;text-decoration:none;">${a.title}</a></h3>
+            </div>
           </div>
           <p>${a.desc}</p>
-          <div class="meta-row">actor: veteran_steam_iyn/${a.slug}<br/>event: ${a.event}</div>
+          <div class="meta-row">source: ${a.api} · event: ${a.event}</div>
         </div>
         <div class="card-actions">
           <a class="btn primary" href="https://apify.com/veteran_steam_iyn/${a.slug}" target="_blank" rel="noopener">Apify Store</a>
