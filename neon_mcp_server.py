@@ -31,7 +31,7 @@ from typing import Any
 SERVER_NAME = "neon-b2b-mcp"
 SERVER_VERSION = "3.2.1"
 PROTOCOL_VERSION = "2024-11-05"
-USER_AGENT = "NeonB2BMCPHub/3.2.1 (https://github.com/zhuangruoxiong-cpu/neon-mcp-hub)"
+USER_AGENT = "NeonB2BMCPHub/3.2.1 (contact@neonmcphub.dev)"
 
 _SEC_TICKER_CACHE: dict[str, str] = {
     "AAPL": "0000320193",
