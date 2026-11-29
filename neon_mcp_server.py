@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Neon B2B Live Open-Data MCP Server (Zero-Dependency Open-Core Stdio Server).
+"""Neon B2B Live Open-Data MCP Server (Zero-Dependency Open-Core Stdio Server, v3.2.1).
 
 Exposes 10 live authoritative B2B & Regulatory Open-Data tools over the Model Context Protocol (MCP):
-  1. sec_edgar_filings              -> SEC EDGAR 10-K/10-Q/8-K live filings (`niche-sec-edgar-10k-kpi-mcp`)
-  2. openfda_recalls                -> US OpenFDA Enforcement live recalls (`niche-fda-drug-recall-mcp`)
-  3. usitc_hts_tariffs              -> USITC Harmonized Tariff Schedule (`niche-customs-hscode-tariff-mcp`)
-  4. worldbank_procurement_tenders  -> World Bank Global Procurement (`niche-public-tender-patent-mcp`)
-  5. clinical_trials_search         -> NIH ClinicalTrials.gov API v2 (`niche-clinical-trial-grant-mcp`)
-  6. domain_dns_deliverability      -> Google DNS-over-HTTPS SPF/DMARC (`niche-domain-whois-dns-mcp`)
-  7. coingecko_token_overhang       -> CoinGecko Supply Overhang & FDV (`niche-crypto-token-unlock-mcp`)
-  8. github_release_diff            -> GitHub Official Releases Diff (`niche-saas-changelog-diff-mcp`)
-  9. remotive_tech_jobs             -> Remotive Live Tech Compensation (`niche-job-salary-comp-mcp`)
-  10. appstore_churn_reviews        -> Apple App Store Churn Signals (`niche-appstore-churn-signal-mcp`)
+  1. sec_edgar_filings              -> SEC EDGAR 10-K/10-Q/8-K live filings (10,000+ US tickers)
+  2. openfda_recalls                -> US OpenFDA Enforcement live recalls (food/drug/device)
+  3. usitc_hts_tariffs              -> USITC Harmonized Tariff Schedule live duty rates
+  4. worldbank_procurement_tenders  -> World Bank Global Public Procurement Notices
+  5. clinical_trials_search         -> NIH ClinicalTrials.gov API v2 studies & sponsors
+  6. domain_dns_deliverability      -> Google DNS-over-HTTPS SPF/DMARC audit
+  7. coingecko_token_overhang       -> CoinGecko Supply Overhang & FDV dilution
+  8. github_release_diff            -> GitHub Official Releases breaking-change diff
+  9. remotive_tech_jobs             -> Remotive Live Remote Tech Jobs & Salary bands
+  10. appstore_churn_reviews        -> Apple App Store Churn & Crash Signal reviews
 
 Open-Core Architecture:
-  - Free Local Mode (no APIFY_TOKEN needed): Queries official public APIs directly (capped at 3 preview items).
-  - Cloud Pro Mode (set APIFY_TOKEN): Delegates batch runs (up to 50 items, cloud retries, dataset persistence)
-    to Apify Pay-Per-Event Actors under `veteran_steam_iyn/*` ($0.015–$0.050/record, zero monthly fee).
+  - Free Local Mode (no APIFY_TOKEN needed): Queries official public APIs directly (up to 3 preview items).
+  - Cloud Pro Mode (set APIFY_TOKEN): Delegates batch runs (up to 50 schema-validated records, cloud retries,
+    dataset persistence) to Apify Pay-Per-Event Actors under `veteran_steam_iyn/*`.
 """
 
 from __future__ import annotations
@@ -29,20 +29,36 @@ import urllib.request
 from typing import Any
 
 SERVER_NAME = "neon-b2b-mcp"
-SERVER_VERSION = "3.2.0"
+SERVER_VERSION = "3.2.1"
 PROTOCOL_VERSION = "2024-11-05"
-USER_AGENT = "NeonB2BMCPHub/3.2 (contact@neonmcphub.dev)"
+USER_AGENT = "NeonB2BMCPHub/3.2.1 (https://github.com/zhuangruoxiong-cpu/neon-mcp-hub)"
+
+_SEC_TICKER_CACHE: dict[str, str] = {
+    "AAPL": "0000320193",
+    "MSFT": "0000789019",
+    "NVDA": "0001045810",
+    "TSLA": "0001318605",
+    "AMZN": "0001018724",
+    "GOOGL": "0001652044",
+    "GOOG": "0001652044",
+    "META": "0001326801",
+    "AMD": "0000002488",
+    "PLTR": "0001321655",
+    "JPM": "0000019617",
+}
+_SEC_FULL_LOADED = False
 
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "sec_edgar_filings",
         "actor_slug": "niche-sec-edgar-10k-kpi-mcp",
-        "description": "Query live SEC EDGAR official API by US stock ticker (e.g. AAPL, NVDA, MSFT) for recent 10-K, 10-Q, and 8-K filings.",
+        "description": "Query live SEC EDGAR official API by any US stock ticker (10,000+ symbols, e.g. AAPL, NVDA, PLTR) or CIK for recent 10-K, 10-Q, and 8-K filings.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "ticker": {"type": "string", "description": "US stock ticker symbol (e.g. AAPL, NVDA, MSFT).", "default": "AAPL"},
-                "max_items": {"type": "integer", "description": "Max records (free local preview=3; set APIFY_TOKEN for up to 50).", "default": 3},
+                "ticker": {"type": "string", "description": "US stock ticker symbol (e.g. AAPL, NVDA, MSFT, PLTR) or 10-digit CIK.", "default": "AAPL"},
+                "forms": {"type": "string", "description": "Comma-separated SEC forms to include.", "default": "10-K,10-Q,8-K"},
+                "max_items": {"type": "integer", "description": "Max records (free local preview<=3; set APIFY_TOKEN for up to 50).", "default": 3},
             },
             "required": ["ticker"],
         },
@@ -56,7 +72,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "domain": {"type": "string", "enum": ["food", "drug", "device"], "description": "FDA enforcement domain.", "default": "food"},
                 "query": {"type": "string", "description": "Search keyword (e.g. allergen, salmonella, sterile).", "default": "allergen"},
-                "max_items": {"type": "integer", "description": "Max records (free local preview=3; set APIFY_TOKEN for up to 50).", "default": 3},
+                "max_items": {"type": "integer", "description": "Max records (free local preview<=3; set APIFY_TOKEN for up to 50).", "default": 3},
             },
         },
     },
@@ -68,7 +84,7 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "keyword": {"type": "string", "description": "Product keyword or 4-10 digit HS/HTS code (e.g. lithium, 8507.60).", "default": "lithium"},
-                "max_items": {"type": "integer", "description": "Max records (free local preview=3; set APIFY_TOKEN for up to 50).", "default": 3},
+                "max_items": {"type": "integer", "description": "Max records (free local preview<=3; set APIFY_TOKEN for up to 50).", "default": 3},
             },
             "required": ["keyword"],
         },
@@ -81,7 +97,7 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Tender keyword (e.g. solar, water, grid, software).", "default": "solar"},
-                "max_items": {"type": "integer", "description": "Max records (free local preview=3; set APIFY_TOKEN for up to 50).", "default": 3},
+                "max_items": {"type": "integer", "description": "Max records (free local preview<=3; set APIFY_TOKEN for up to 50).", "default": 3},
             },
             "required": ["query"],
         },
@@ -94,7 +110,7 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Condition, drug, or biomarker query.", "default": "oncology biomarker"},
-                "max_items": {"type": "integer", "description": "Max records (free local preview=3; set APIFY_TOKEN for up to 50).", "default": 3},
+                "max_items": {"type": "integer", "description": "Max records (free local preview<=3; set APIFY_TOKEN for up to 50).", "default": 3},
             },
             "required": ["query"],
         },
@@ -106,7 +122,7 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "domain": {"type": "string", "description": "Domain to audit (e.g. stripe.com).", "default": "stripe.com"},
+                "domain": {"type": "string", "description": "Domain (or newline-separated domains) to audit (e.g. stripe.com).", "default": "stripe.com"},
             },
             "required": ["domain"],
         },
@@ -174,7 +190,45 @@ def _get_json(url: str, headers: dict[str, str] | None = None) -> Any:
         return json.loads(resp.read().decode("utf-8", errors="ignore"))
 
 
-def _delegate_apify(slug: str, payload: dict[str, Any], token: str) -> list[dict[str, Any]] | None:
+def _resolve_sec_cik(ticker_or_cik: str) -> str:
+    global _SEC_FULL_LOADED
+    raw = ticker_or_cik.strip().upper()
+    if raw.isdigit():
+        return raw.zfill(10)
+    if raw in _SEC_TICKER_CACHE:
+        return _SEC_TICKER_CACHE[raw]
+    if not _SEC_FULL_LOADED:
+        try:
+            mapping = _get_json("https://www.sec.gov/files/company_tickers.json")
+            if isinstance(mapping, dict):
+                for entry in mapping.values():
+                    sym = str(entry.get("ticker", "")).upper()
+                    cik_num = entry.get("cik_str")
+                    if sym and cik_num is not None:
+                        _SEC_TICKER_CACHE[sym] = str(cik_num).zfill(10)
+            _SEC_FULL_LOADED = True
+        except Exception:
+            pass
+    if raw in _SEC_TICKER_CACHE:
+        return _SEC_TICKER_CACHE[raw]
+    raise ValueError(f"SEC ticker not found: {raw}")
+
+
+def _normalize_apify_payload(tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
+    payload = dict(args)
+    if tool_name == "domain_dns_deliverability" and "domain" in payload and "domains" not in payload:
+        payload["domains"] = str(payload.pop("domain"))
+    if tool_name == "sec_edgar_filings" and "ticker_or_cik" in payload and "ticker" not in payload:
+        payload["ticker"] = str(payload.pop("ticker_or_cik"))
+    if tool_name == "usitc_hts_tariffs" and "product_keyword" in payload and "keyword" not in payload:
+        payload["keyword"] = str(payload.pop("product_keyword"))
+    if tool_name == "remotive_tech_jobs" and "query" in payload and "search_query" not in payload:
+        payload["search_query"] = str(payload.pop("query"))
+    return payload
+
+
+def _delegate_apify(tool_name: str, slug: str, args: dict[str, Any], token: str) -> list[dict[str, Any]] | None:
+    payload = _normalize_apify_payload(tool_name, args)
     url = f"https://api.apify.com/v2/acts/veteran_steam_iyn~{slug}/run-sync-get-dataset-items?timeout=45"
     req = urllib.request.Request(
         url,
@@ -196,25 +250,28 @@ def _delegate_apify(slug: str, payload: dict[str, Any], token: str) -> list[dict
 
 def _run_local_preview(name: str, args: dict[str, Any], cap: int) -> list[dict[str, Any]]:
     if name == "sec_edgar_filings":
-        cik_map = {"AAPL": "0000320193", "MSFT": "0000789019", "NVDA": "0001045810", "TSLA": "0001318605", "AMZN": "0001018724"}
-        ticker = str(args.get("ticker", "AAPL")).strip().upper()
-        cik = cik_map.get(ticker, "0000320193")
+        ticker = str(args.get("ticker") or args.get("ticker_or_cik") or "AAPL").strip().upper()
+        cik = _resolve_sec_cik(ticker)
+        allowed_forms = {f.strip().upper() for f in str(args.get("forms", "10-K,10-Q,8-K")).split(",") if f.strip()}
         sub = _get_json(f"https://data.sec.gov/submissions/CIK{cik}.json")
         recent = sub.get("filings", {}).get("recent", {})
         forms = recent.get("form", [])
         dates = recent.get("filingDate", [])
         accs = recent.get("accessionNumber", [])
+        docs = recent.get("primaryDocument", [])
         out = []
         for idx, fm in enumerate(forms):
-            if fm in {"10-K", "10-Q", "8-K"}:
+            if fm in allowed_forms:
                 acc_clean = accs[idx].replace("-", "")
+                doc_name = docs[idx] if idx < len(docs) else ""
                 out.append({
                     "company_name": sub.get("name", ticker),
                     "ticker": ticker,
+                    "cik": cik,
                     "form": fm,
                     "filing_date": dates[idx],
                     "accession_number": accs[idx],
-                    "sec_archive_dir": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc_clean}/",
+                    "filing_url": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc_clean}/{doc_name}",
                 })
                 if len(out) >= cap:
                     break
@@ -238,7 +295,7 @@ def _run_local_preview(name: str, args: dict[str, Any], cap: int) -> list[dict[s
         ]
 
     if name == "usitc_hts_tariffs":
-        kw = urllib.parse.quote(str(args.get("keyword", "lithium")))
+        kw = urllib.parse.quote(str(args.get("keyword") or args.get("product_keyword") or "lithium"))
         rows = _get_json(f"https://hts.usitc.gov/reststop/search?keyword={kw}")
         return [
             {
@@ -287,18 +344,22 @@ def _run_local_preview(name: str, args: dict[str, Any], cap: int) -> list[dict[s
         return out
 
     if name == "domain_dns_deliverability":
-        dom = str(args.get("domain", "stripe.com")).strip().lower()
-        spf_d = _get_json(f"https://dns.google/resolve?name={urllib.parse.quote(dom)}&type=TXT")
-        dmarc_d = _get_json(f"https://dns.google/resolve?name={urllib.parse.quote('_dmarc.' + dom)}&type=TXT")
-        spf_txts = [a.get("data", "").strip('"') for a in spf_d.get("Answer", []) if "v=spf1" in a.get("data", "").lower()]
-        dm_txts = [a.get("data", "").strip('"') for a in dmarc_d.get("Answer", []) if "v=dmarc1" in a.get("data", "").lower()]
-        return [{
-            "domain": dom,
-            "has_spf": bool(spf_txts),
-            "has_dmarc": bool(dm_txts),
-            "spf_record": spf_txts[0] if spf_txts else "",
-            "dmarc_record": dm_txts[0] if dm_txts else "",
-        }]
+        raw_doms = str(args.get("domain") or args.get("domains") or "stripe.com")
+        doms = [d.strip().lower() for d in raw_doms.replace(",", "\n").splitlines() if d.strip()][:cap]
+        results = []
+        for dom in doms:
+            spf_d = _get_json(f"https://dns.google/resolve?name={urllib.parse.quote(dom)}&type=TXT")
+            dmarc_d = _get_json(f"https://dns.google/resolve?name={urllib.parse.quote('_dmarc.' + dom)}&type=TXT")
+            spf_txts = [a.get("data", "").strip('"') for a in spf_d.get("Answer", []) if "v=spf1" in a.get("data", "").lower()]
+            dm_txts = [a.get("data", "").strip('"') for a in dmarc_d.get("Answer", []) if "v=dmarc1" in a.get("data", "").lower()]
+            results.append({
+                "domain": dom,
+                "has_spf": bool(spf_txts),
+                "has_dmarc": bool(dm_txts),
+                "spf_record": spf_txts[0] if spf_txts else "",
+                "dmarc_record": dm_txts[0] if dm_txts else "",
+            })
+        return results
 
     if name == "coingecko_token_overhang":
         ids = urllib.parse.quote(str(args.get("coin_ids", "arbitrum,optimism")))
@@ -331,7 +392,7 @@ def _run_local_preview(name: str, args: dict[str, Any], cap: int) -> list[dict[s
         ]
 
     if name == "remotive_tech_jobs":
-        q = urllib.parse.quote(str(args.get("search_query", "python")))
+        q = urllib.parse.quote(str(args.get("search_query") or args.get("query") or "python"))
         data = _get_json(f"https://remotive.com/api/remote-jobs?search={q}&limit={cap}")
         return [
             {
@@ -380,7 +441,7 @@ def handle_call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     apify_token = os.getenv("APIFY_TOKEN", "").strip()
 
     if apify_token and requested_max > 3:
-        cloud_items = _delegate_apify(slug, args, apify_token)
+        cloud_items = _delegate_apify(name, slug, args, apify_token)
         if cloud_items is not None:
             payload = {
                 "tier": "apify_cloud_pro",
@@ -397,7 +458,7 @@ def handle_call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         "count": len(records),
         "records": records,
         "_pro_upgrade": {
-            "batch_scale_note": f"Local free mode returns up to 3 preview items. For up to 50 items/run, cloud retries & all 20 B2B MCP servers, connect via Apify MCP or set APIFY_TOKEN.",
+            "batch_scale_note": "Local free mode returns up to 3 preview items. For up to 50 items/run, cloud retries & hosted MCP endpoints, connect via Apify MCP or set APIFY_TOKEN.",
             "remote_mcp_url": f"https://mcp.apify.com/?actors=veteran_steam_iyn/{slug}",
             "apify_store_url": f"https://apify.com/veteran_steam_iyn/{slug}",
         },
@@ -450,18 +511,21 @@ def handle_rpc(msg: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def main() -> int:
-    for raw_line in sys.stdin:
-        line = raw_line.strip()
-        if not line or line.lower().startswith("content-length:"):
-            continue
-        try:
-            msg = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        resp = handle_rpc(msg)
-        if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+    try:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line or line.lower().startswith("content-length:"):
+                continue
+            try:
+                msg = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            resp = handle_rpc(msg)
+            if resp is not None:
+                sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+                sys.stdout.flush()
+    except BrokenPipeError:
+        return 0
     return 0
 
 

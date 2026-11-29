@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "neon-b2b-local-free": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/zhuangruoxiong-cpu/neon-mcp-hub",
+        "neon-b2b-mcp"
+      ]
+    },
+    "neon-b2b-cloud-live-apis": {
+      "url": "https://mcp.apify.com/?actors=veteran_steam_iyn/niche-sec-edgar-10k-kpi-mcp,veteran_steam_iyn/niche-fda-drug-recall-mcp,veteran_steam_iyn/niche-customs-hscode-tariff-mcp,veteran_steam_iyn/niche-public-tender-patent-mcp,veteran_steam_iyn/niche-clinical-trial-grant-mcp,veteran_steam_iyn/niche-domain-whois-dns-mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+name: CI — MCP Server Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run MCP protocol unit & live open-data smoke tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify MCP Registry & Manifest JSON validity
+        run: |
+          python -c "import json; [json.load(open(f)) for f in ('server.json', 'glama.json')]"
+          echo "All manifests valid JSON."
