@@ -484,6 +484,10 @@ def handle_rpc(msg: dict[str, Any]) -> dict[str, Any] | None:
         return None
     if method == "ping":
         return {"jsonrpc": "2.0", "id": msg_id, "result": {}}
+    if method == "resources/list":
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {"resources": []}}
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {"prompts": []}}
     if method == "tools/list":
         clean_tools = [
             {"name": t["name"], "description": t["description"], "inputSchema": t["inputSchema"]}
